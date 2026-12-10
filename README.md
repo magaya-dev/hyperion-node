@@ -45,6 +45,24 @@ const hyperion = require('@magaya/hyperion-node')(process.argv, {
 });
 ```
 
+### Token endpoint
+
+`getAccessToken()` redeems the extension's API key at `https://identity.magaya.com/connect/token` (IdentityServer4)
+unless the `MAGAYA_IDENTITY_TOKEN_URL` environment variable names another token endpoint, such as a Keycloak realm's
+`https://kc.magayacloud.com/realms/Magaya/protocol/openid-connect/token`. The key must come from the same identity
+provider: a key issued by one is refused by the other.
+
+To check it:
+
+- `npm test` runs `spec/unit/tokenUrlSpec.js`, which replaces the native addon with a stub and checks the URL
+  `index.js` hands it, with and without the variable.
+- On a Communication Suite server, set `MAGAYA_IDENTITY_TOKEN_URL` and `DEBUG=hyperion-addon` for the extension, restart
+  it, and look for `Token URL: <url>` in its log. With a Keycloak key in `keys.json` the extension's calls to its cloud
+  service then carry Keycloak tokens.
+
+When the second parameter is a plain client id (`'livetrack'`, `'shipping'`) and not an object, `connect` gets no
+`tokenUrl`: only `getAccessToken()` uses the variable.
+
 ## Components
 - algorithm
 - connection
