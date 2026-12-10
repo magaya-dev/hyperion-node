@@ -4,6 +4,8 @@ const addon = require(`./bin/${os.arch()}/hyperion`); debug('Loaded hyperion add
 const Algorithms = require('@magaya/hyperion-algorithms'); debug('Loaded Algorithms...');
 const WriteAccess = require('@magaya/hyperion-write-access'); debug('Loaded WriteAccess...');
 
+const DEFAULT_TOKEN_URL = 'https://identity.magaya.com/connect/token';
+
 /**
  * @typedef ApiConfig
  * @type {object}
@@ -35,8 +37,12 @@ const WriteAccess = require('@magaya/hyperion-write-access'); debug('Loaded Writ
 module.exports = (argv, api) => {
     debug(`Attempting to connect with: ${argv}`);
     
-    const token_url = "https://identity.magaya.com/connect/token"; 
+    // Token endpoint the native addon redeems the extension's key at. Keycloak's is
+    // <realm URL>/protocol/openid-connect/token; IdentityServer4 stays the default until
+    // every cloud service accepts Keycloak tokens.
+    const token_url = process.env.MAGAYA_IDENTITY_TOKEN_URL || DEFAULT_TOKEN_URL;
     const client_id = api && api.clientId ? api.clientId : api;
+    debug(`Token URL: ${token_url}`);
 
     if (api) {
         debug(`Connecting with a request for ${client_id} api`)
